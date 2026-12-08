@@ -77,7 +77,7 @@ export async function GET(_request: Request, context: RouteContext) {
       credentials.encrypted_payload as EncryptedCredentialPayload,
     );
 
-    return NextResponse.json({ credentials: payload });
+    return NextResponse.json({ credentials: payload }, { headers: { "Cache-Control": "no-store, private" } });
   } catch {
     return NextResponse.json({ error: "Erreur serveur lors de la consultation des identifiants." }, { status: 500 });
   }
