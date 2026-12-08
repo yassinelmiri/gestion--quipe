@@ -23,6 +23,26 @@ export type EncryptedCredentialPayload = {
   ciphertext: string;
 };
 
+function isCredentialPayload(value: unknown): value is CredentialPayload {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  const isText = (value: unknown) => typeof value === "string";
+
+  const threeCx = item.threeCx as Record<string, unknown> | undefined;
+  const anyDesk = item.anyDesk as Record<string, unknown> | undefined;
+  const vox = item.vox as Record<string, unknown> | undefined;
+  const eybem = item.eybem as Record<string, unknown> | undefined;
+  const crm = item.crm as Record<string, unknown> | undefined;
+
+  return Boolean(
+    threeCx && isText(threeCx.login) && isText(threeCx.password) &&
+    anyDesk && isText(anyDesk.address) && isText(anyDesk.password) &&
+    vox && isText(vox.login) && isText(vox.password) &&
+    eybem && isText(eybem.sip) &&
+    crm && isText(crm.login) && isText(crm.password)
+  );
+}
+
 function getEncryptionKey(): Buffer {
   const rawKey = process.env.CREDENTIALS_ENCRYPTION_KEY?.trim();
 
@@ -47,6 +67,10 @@ function getEncryptionKey(): Buffer {
 export function encryptCredentialPayload(
   payload: CredentialPayload,
 ): EncryptedCredentialPayload {
+  if (!isCredentialPayload(payload)) {
+    throw new Error("Format des identifiants professionnels invalide.");
+  }
+
   const iv = randomBytes(IV_LENGTH);
   const cipher = createCipheriv(ALGORITHM, getEncryptionKey(), iv);
   cipher.setAAD(AAD);
@@ -100,5 +124,10 @@ export function decryptCredentialPayload(
     decipher.final(),
   ]);
 
-  return JSON.parse(plaintext.toString("utf8")) as CredentialPayload;
+  const parsed: unknown = JSON.parse(plaintext.toString("utf8"));
+  if (!isCredentialPayload(parsed)) {
+    throw new Error("Contenu des identifiants déchiffrés invalide.");
+  }
+
+  return parsed;
 }
