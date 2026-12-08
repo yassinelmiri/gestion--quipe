@@ -77,7 +77,7 @@ export default function Home() {
         <div className="nav-caption">MENU PRINCIPAL</div>
         <nav className="navigation" aria-label="Navigation principale">
           {navigation.map(({ label, icon: Icon, active }) => (
-            <a className={active ? "nav-link active" : "nav-link disabled"} href={active ? "/" : "#"} aria-disabled={!active} key={label} title={label}>
+            <a className={active ? "nav-link active" : label === "Postes" ? "nav-link" : "nav-link disabled"} href={active ? "/" : label === "Postes" ? "/posts" : "#"} aria-disabled={!active && label !== "Postes"} key={label} title={label}>
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
               {active && <span className="nav-indicator" />}
             </a>
