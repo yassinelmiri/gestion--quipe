@@ -1,33 +1,43 @@
 # Gestion Équipe
 
-Application de gestion des centres, responsables, agents, postes et affectations.
+Application de gestion des centres, responsables, agents, postes, accès professionnels et affectations.
 
-## Stack
+## Stack technique
 - Next.js 15 + React 19 + TypeScript
-- Supabase Auth et PostgreSQL (connexion à finaliser après confirmation du projet Supabase)
-- Interface responsive en français
+- Supabase Auth + PostgreSQL
+- `@supabase/ssr` pour les sessions sécurisées par cookies
+- Interface responsive avec thème sombre naturel et thème clair
 
-## Démarrage
+## Démarrage local
 ```bash
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-Variables d'environnement requises :
+Renseigner dans `.env.local` :
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-Ne jamais placer une clé `service_role` ou une clé secrète dans une variable `NEXT_PUBLIC_*`.
+La clé publishable peut être utilisée dans le navigateur avec RLS activé. Ne jamais exposer une clé `service_role` ou une clé secrète dans une variable `NEXT_PUBLIC_*`.
 
-## Règles métier de départ
+## État actuel
+- Dashboard responsive avec ambiance sombre naturelle, paysage montagneux et bascule clair/sombre.
+- Structure des menus et indicateurs du dashboard.
+- Clients Supabase navigateur et serveur.
+- Middleware Next.js 15 pour actualiser les sessions Auth via cookies.
+- La connexion aux données, l'authentification avec écrans de connexion, le schéma SQL, les règles RLS et les modules CRUD restent à implémenter et à tester sur le projet Supabase cible.
+
+## Règles métier du cahier des charges
 - Un Admin accède à tous les centres.
 - Un Manager est limité à son centre.
 - Chaque centre possède un seul responsable.
-- Un agent ne peut avoir qu'un seul poste actif à la fois.
+- Un agent peut avoir un seul poste actif à la fois.
 - Un poste inactif ne peut pas être affecté.
+- Une affectation rend le poste occupé ; sa libération le rend disponible.
 - Les affectations terminées et les journaux d'activité sont conservés.
-- Les identifiants 3CX, AnyDesk, VOX, EYBEM et CRM doivent être chiffrés côté serveur.
+- Les suppressions d'agents et de postes doivent être logiques pour préserver l'historique.
+- Les accès 3CX, AnyDesk, VOX, EYBEM et CRM sont sensibles : chiffrement côté serveur, accès limité, masquage par défaut et journalisation des consultations/modifications.
 
-## État du projet
-Le dépôt initial ne contenait qu'un README. La branche `version-01` reçoit la première structure Next.js. La connexion Supabase, les migrations et les fonctionnalités métier seront ajoutées après validation de l'instance Supabase cible.
+## Modules prévus
+Centres · Responsables · Agents · Postes · Affectations · Accès professionnels · Historique et journal d'activité.
