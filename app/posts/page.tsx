@@ -220,7 +220,7 @@ export default function PostsPage() {
                 <td><span className={`post-status ${post.status}`}>{post.status === "available" ? "Disponible" : post.status === "occupied" ? "Occupé" : "Inactif"}</span></td>
                 <td>{post.status === "occupied" ? <button className="post-action secondary" onClick={() => void releasePost(post)} disabled={busy}>Libérer</button> : post.status === "available" ? <div className="assign-control"><select aria-label={`Choisir un agent pour ${post.name}`} value={assignments[post.id] || ""} onChange={(e) => setAssignments((v) => ({ ...v, [post.id]: e.target.value }))}><option value="">Choisir un agent</option>{agents.filter((agent) => agent.center_id === post.center_id).map((agent) => <option key={agent.id} value={agent.id}>{agent.full_name}</option>)}</select><button className="post-action" onClick={() => void assignPost(post)} disabled={busy || !assignments[post.id]}>Affecter</button></div> : <span className="post-muted">—</span>}</td>
                 <td><button className="post-action credentials-action" onClick={() => void openCredentials(post)} disabled={busy}><LockKeyhole size={14} /> Identifiants</button></td>
-                <td>{post.status !== "inactive" && <button className="post-text-action" onClick={() => void deactivatePost(post)} disabled={busy}>Désactiver</button>}</td>
+                <td>{post.status === "available" && <button className="post-text-action" onClick={() => void deactivatePost(post)} disabled={busy}>Désactiver</button>}</td>
               </tr>
             ))}
           </tbody></table></div>
