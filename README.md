@@ -36,7 +36,8 @@ Ne jamais committer la vraie clé de chiffrement. La clé ne doit jamais être p
 - Page de connexion Supabase Auth (e-mail/mot de passe), protection des routes et déconnexion.
 - Schéma SQL initial, règles RLS, fonctions d'affectation/libération et audit atomique des identifiants préparés dans `supabase/migrations/`.
 - API serveur de consultation et de modification des identifiants, avec contrôle Admin/Manager, chiffrement AES-256-GCM et journalisation sans valeurs secrètes.
-- Les migrations n'ont pas encore été appliquées au projet Supabase cible; les écrans CRUD complets et la popup de gestion des accès restent à finaliser et à tester.
+- Module Postes: liste filtrée par centre, création, affectation/libération transactionnelle, désactivation, popup des identifiants et sauvegarde chiffrée via API serveur.
+- Les migrations n'ont pas encore été appliquées au projet Supabase cible. Les modules Centres, Responsables et Agents, l'historique complet de toutes les opérations et les tests d'intégration restent à finaliser.
 
 ## Règles métier du cahier des charges
 - Un Admin accède à tous les centres.
