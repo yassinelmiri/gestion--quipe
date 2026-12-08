@@ -33,7 +33,10 @@ Ne jamais committer la vraie clé de chiffrement. La clé ne doit jamais être p
 - Clients Supabase navigateur et serveur.
 - Middleware Next.js 15 pour actualiser les sessions Auth via cookies.
 - Fonction de chiffrement/déchiffrement AES-256-GCM côté serveur pour les identifiants professionnels (`lib/credentials-crypto.ts`).
-- La connexion aux données, l'authentification avec écrans de connexion, le schéma SQL, les règles RLS, la popup de gestion des accès et les modules CRUD restent à implémenter et à tester sur le projet Supabase cible.
+- Page de connexion Supabase Auth (e-mail/mot de passe), protection des routes et déconnexion.
+- Schéma SQL initial, règles RLS, fonctions d'affectation/libération et audit atomique des identifiants préparés dans `supabase/migrations/`.
+- API serveur de consultation et de modification des identifiants, avec contrôle Admin/Manager, chiffrement AES-256-GCM et journalisation sans valeurs secrètes.
+- Les migrations n'ont pas encore été appliquées au projet Supabase cible; les écrans CRUD complets et la popup de gestion des accès restent à finaliser et à tester.
 
 ## Règles métier du cahier des charges
 - Un Admin accède à tous les centres.
@@ -48,6 +51,15 @@ Ne jamais committer la vraie clé de chiffrement. La clé ne doit jamais être p
 - L'Admin peut consulter les identifiants de tous les centres ; le Manager peut consulter, copier et modifier ceux de son propre centre uniquement ; les autres rôles n'y ont pas accès.
 - Les secrets ne sont jamais affichés automatiquement. Ils restent chiffrés au repos avec AES-256-GCM et ne peuvent être déchiffrés que côté serveur après vérification du rôle et du périmètre du centre.
 - Toute consultation/révélation ou modification des identifiants est inscrite dans le journal d'activité. Les valeurs secrètes ne doivent jamais être écrites dans les logs.
+
+## Mise en service Supabase
+1. Créer/configurer le projet Supabase cible et renseigner l'URL et la clé publishable dans les variables d'environnement de déploiement.
+2. Définir `CREDENTIALS_ENCRYPTION_KEY` uniquement côté serveur avec `openssl rand -hex 32`. Conserver une sauvegarde sécurisée de cette clé : perdre la clé rend les secrets chiffrés irrécupérables.
+3. Appliquer les migrations SQL de `supabase/migrations/` dans l'ordre chronologique.
+4. Créer le premier utilisateur dans Supabase Auth, puis lui attribuer le rôle Admin dans `public.profiles` depuis l'environnement SQL sécurisé. Ne jamais créer un Admin à partir d'une valeur de rôle fournie par le navigateur.
+5. Créer les profils Managers et leur centre; un seul Manager par centre est autorisé.
+
+Les migrations sont préparées mais **non exécutées** sur le projet distant tant que l'accès au projet Supabase n'est pas disponible. Ne pas saisir de vrais mots de passe professionnels avant d'avoir configuré la clé serveur et appliqué les migrations.
 
 ## Modules prévus
 Centres · Responsables · Agents · Postes · Affectations · Accès professionnels · Historique et journal d'activité.
