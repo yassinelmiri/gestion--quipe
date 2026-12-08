@@ -64,14 +64,9 @@ export async function GET(_request: Request, context: RouteContext) {
       return NextResponse.json({ error: "Aucun identifiant enregistré pour ce poste." }, { status: 404 });
     }
 
-    // Fail closed: ne jamais révéler un secret si l'audit ne peut pas être écrit.
-    const { error: auditError } = await access.supabase.from("activity_logs").insert({
-      actor_id: access.user.id,
-      center_id: access.post.center_id,
-      action: "credentials.revealed",
-      entity_type: "post_credentials",
-      entity_id: postId,
-      metadata: { fields: ["3CX", "AnyDesk", "VOX", "EYBEM", "CRM"] },
+    // Le RPC écrit l'audit avant toute révélation et échoue si la journalisation est impossible.
+    const { error: auditError } = await access.supabase.rpc("record_credential_reveal", {
+      target_post: postId,
     });
 
     if (auditError) {
@@ -106,31 +101,14 @@ export async function PUT(request: Request, context: RouteContext) {
     }
 
     const encryptedPayload = encryptCredentialPayload(body);
-    const { error: saveError } = await access.supabase
-      .from("post_credentials")
-      .upsert({
-        post_id: postId,
-        encrypted_payload: encryptedPayload,
-        encryption_version: 1,
-        updated_by: access.user.id,
-      }, { onConflict: "post_id" });
+    // Enregistrement et journalisation dans une seule transaction PostgreSQL.
+    const { error: saveError } = await access.supabase.rpc("save_post_credentials", {
+      target_post: postId,
+      payload: encryptedPayload,
+    });
 
     if (saveError) {
       return NextResponse.json({ error: "Impossible d'enregistrer les identifiants." }, { status: 500 });
-    }
-
-    // Ne jamais inclure les anciennes/nouvelles valeurs secrètes dans le journal.
-    const { error: auditError } = await access.supabase.from("activity_logs").insert({
-      actor_id: access.user.id,
-      center_id: access.post.center_id,
-      action: "credentials.updated",
-      entity_type: "post_credentials",
-      entity_id: postId,
-      metadata: { fields: ["3CX", "AnyDesk", "VOX", "EYBEM", "CRM"] },
-    });
-
-    if (auditError) {
-      return NextResponse.json({ error: "Identifiants enregistrés, mais le journal d'activité doit être vérifié." }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });
