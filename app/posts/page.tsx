@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Plus, RefreshCw, LockKeyhole, Eye, EyeOff, X, Save, UserRound, Monitor, CircleAlert, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Plus, RefreshCw, LockKeyhole, Eye, EyeOff, X, Save, Monitor, CircleAlert, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Role = "admin" | "manager" | "member";
@@ -81,7 +81,6 @@ export default function PostsPage() {
   useEffect(() => { void loadData(); }, [loadData]);
 
   const visiblePosts = role === "admin" ? posts : posts.filter((post) => post.center_id === centerId);
-  const activeAgents = agents.filter((agent) => agent.center_id === (role === "admin" ? selectedCenter : centerId));
   const centerName = (id: string) => centers.find((center) => center.id === id)?.name || "Centre";
 
   async function createPost(event: FormEvent<HTMLFormElement>) {
