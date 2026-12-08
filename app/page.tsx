@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import {
   Activity, ArrowUpRight, Building2, ClipboardList, Headset, LayoutDashboard,
   Moon, Settings2, ShieldCheck, Sun, Users, Workflow, Menu, Search,
@@ -34,8 +36,35 @@ const modules = [
 ];
 
 export default function Home() {
+  const router = useRouter();
+  const [account, setAccount] = useState({ name: "Utilisateur", role: "Compte professionnel" });
   const [dark, setDark] = useState(true);
   const [mobileNav, setMobileNav] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    let mounted = true;
+
+    async function loadAccount() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || !mounted) return;
+      const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle();
+      if (!mounted) return;
+      const roleLabel = profile?.role === "admin" ? "Administrateur" : profile?.role === "manager" ? "Manager" : "Membre";
+      setAccount({ name: profile?.full_name?.trim() || user.email || "Utilisateur", role: roleLabel });
+    }
+
+    void loadAccount();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => { void loadAccount(); });
+    return () => { mounted = false; subscription.unsubscribe(); };
+  }, []);
+
+  async function handleSignOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.replace("/login");
+    router.refresh();
+  }
 
   return (
     <main className={dark ? "app-shell theme-dark" : "app-shell theme-light"}>
@@ -55,7 +84,7 @@ export default function Home() {
         </nav>
         <div className="sidebar-bottom">
           <div className="secure-note"><ShieldCheck size={18} /><span><strong>Environnement sécurisé</strong><small>Accès selon votre rôle</small></span></div>
-          <div className="profile"><div className="avatar">AD</div><span><strong>Administrateur</strong><small>Compte à connecter</small></span><Settings2 size={17} /></div>
+          <div className="profile"><div className="avatar">AD</div><span><strong>{account.name}</strong><small>{account.role}</small></span><Settings2 size={17} /></div>
         </div>
       </aside>
 
@@ -69,7 +98,7 @@ export default function Home() {
             <span className="environment"><i /> Configuration initiale</span>
             <button className="icon-button" aria-label={dark ? "Activer le thème clair" : "Activer le thème sombre"} onClick={() => setDark(!dark)}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             <button className="icon-button" aria-label="Notifications"><Bell size={18} /></button>
-            <div className="top-user"><div className="avatar small">AD</div><ChevronDown size={15} /></div>
+            <div className="top-user"><span className="top-user-name">{account.name}</span><button className="logout-button" onClick={handleSignOut}>Déconnexion</button></div>
           </div>
         </header>
 
