@@ -91,15 +91,11 @@ export default function PostsPage() {
     setBusy(true); setError(""); setMessage("");
     try {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      const { data, error: insertError } = await supabase.from("posts").insert({
-        name: newPostName.trim(), center_id: targetCenter, status: "available",
-      }).select("id").single();
-      if (insertError) throw insertError;
-      await supabase.from("activity_logs").insert({
-        actor_id: user?.id, center_id: targetCenter, action: "post.created",
-        entity_type: "post", entity_id: data.id, metadata: { name: newPostName.trim() },
+      const { error: createError } = await supabase.rpc("create_post", {
+        target_center: targetCenter,
+        target_name: newPostName.trim(),
       });
+      if (createError) throw createError;
       setNewPostName(""); setMessage("Poste créé.");
       await loadData();
     } catch (e) {
@@ -138,13 +134,10 @@ export default function PostsPage() {
     setBusy(true); setError(""); setMessage("");
     try {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      const { error: updateError } = await supabase.from("posts").update({ status: "inactive", updated_at: new Date().toISOString() }).eq("id", post.id);
-      if (updateError) throw updateError;
-      await supabase.from("activity_logs").insert({
-        actor_id: user?.id, center_id: post.center_id, action: "post.deactivated",
-        entity_type: "post", entity_id: post.id, metadata: { name: post.name },
+      const { error: deactivateError } = await supabase.rpc("deactivate_post", {
+        target_post: post.id,
       });
+      if (deactivateError) throw deactivateError;
       setMessage("Poste désactivé.");
       await loadData();
     } catch (e) { setError(e instanceof Error ? e.message : "Désactivation impossible."); }
