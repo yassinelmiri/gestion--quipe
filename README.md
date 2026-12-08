@@ -37,7 +37,7 @@ La clé publishable peut être utilisée dans le navigateur avec RLS activé. Ne
 - Une affectation rend le poste occupé ; sa libération le rend disponible.
 - Les affectations terminées et les journaux d'activité sont conservés.
 - Les suppressions d'agents et de postes doivent être logiques pour préserver l'historique.
-- Les accès 3CX, AnyDesk, VOX, EYBEM et CRM sont sensibles : chiffrement côté serveur, accès limité, masquage par défaut et journalisation des consultations/modifications.
+- Les accès 3CX, AnyDesk, VOX, EYBEM et CRM sont consultables en clair par l'Admin pour tous les centres et par le Manager pour son propre centre uniquement. Les secrets restent chiffrés au repos ; leur déchiffrement se fait côté serveur après vérification du rôle et du périmètre du centre. Toute consultation, révélation ou modification est inscrite dans le journal d'activité.
 
 ## Modules prévus
 Centres · Responsables · Agents · Postes · Affectations · Accès professionnels · Historique et journal d'activité.
