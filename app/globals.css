@@ -108,3 +108,5 @@ h1 em{font-style:normal;color:#c1d3a7}
 .login-security{display:flex;justify-content:center;align-items:center;gap:7px;color:#90a697;font-size:9px;margin-top:22px}
 .login-footer{position:absolute;bottom:15px;z-index:1;color:#91a69a;font-size:9px;text-align:center}
 @media(max-width:500px){.login-card{padding:29px 23px 22px}.login-intro h1{font-size:28px}.login-footer{position:relative;bottom:auto;margin-top:20px}}
+
+.logout-button{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font-size:9px;padding:7px 10px;cursor:pointer}.logout-button:hover{color:var(--accent);border-color:var(--accent)}.top-user-name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--muted)}
