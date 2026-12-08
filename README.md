@@ -49,7 +49,7 @@ Ne jamais committer la vraie clé de chiffrement. La clé ne doit jamais être p
 - Les affectations terminées et les journaux d'activité sont conservés.
 - Les suppressions d'agents et de postes doivent être logiques pour préserver l'historique.
 - Chaque poste contient les accès 3CX (login/mot de passe), AnyDesk (ID/mot de passe), VOX (login/mot de passe), EYBEM (SIP) et CRM (login/mot de passe).
-- L'Admin peut consulter les identifiants de tous les centres ; le Manager peut consulter, copier et modifier ceux de son propre centre uniquement ; les autres rôles n'y ont pas accès.
+- L'Admin peut consulter les identifiants de tous les centres ; le Manager peut consulter et modifier ceux de son propre centre uniquement ; les autres rôles n'y ont pas accès.
 - Les secrets ne sont jamais affichés automatiquement. Ils restent chiffrés au repos avec AES-256-GCM et ne peuvent être déchiffrés que côté serveur après vérification du rôle et du périmètre du centre.
 - Toute consultation/révélation ou modification des identifiants est inscrite dans le journal d'activité. Les valeurs secrètes ne doivent jamais être écrites dans les logs.
 
