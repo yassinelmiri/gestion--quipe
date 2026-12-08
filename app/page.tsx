@@ -42,6 +42,7 @@ export default function Home() {
   const [mobileNav, setMobileNav] = useState(false);
 
   useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) return;
     const supabase = createClient();
     let mounted = true;
 
