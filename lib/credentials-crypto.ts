@@ -23,7 +23,7 @@ export type EncryptedCredentialPayload = {
   ciphertext: string;
 };
 
-function isCredentialPayload(value: unknown): value is CredentialPayload {
+export function isCredentialPayload(value: unknown): value is CredentialPayload {
   if (!value || typeof value !== "object") return false;
   const item = value as Record<string, unknown>;
   const isText = (value: unknown) => typeof value === "string";
